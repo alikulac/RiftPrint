@@ -41,6 +41,9 @@ sap.ui.define(
 			"OrderOperationRowLevel"
 		];
 
+		// Edm.Decimal values arrive as strings: never combine them when merging duplicate rows
+		var NUMERIC_FIELDS = ["OperationDuration", "OperationPlannedWork", "ActualWorkQuantity"];
+
 		return BaseViewChildController.extend("zrsh.eam.ordergantts1.mvc.ordergantt.actions.OperationList.controller", {
 			onInitMembers: function () {
 				this._oDateTimeFormat = DateFormat.getDateTimeInstance({ style: "short" });
@@ -120,16 +123,53 @@ sap.ui.define(
 							],
 							urlParameters: { $select: SELECT_FIELDS.join(",") },
 							success: function (oData) {
-								resolve(
-									(oData.results || []).filter(function (oRow) {
-										return oRow.OrderOperationRowLevel !== 0;
-									})
-								);
-							},
+								var aRows = (oData.results || []).filter(function (oRow) {
+									return oRow.OrderOperationRowLevel !== 0;
+								});
+								resolve(this._mergeDuplicates(aRows));
+							}.bind(this),
 							error: reject
 						});
 					}.bind(this)
 				);
+			},
+
+			// The service can return the same operation several times (e.g. once per user status).
+			// Rows with the same order / operation / sub-operation are merged into one; fields whose
+			// values differ between those rows are combined (e.g. "UNSC, UNPL"), identical values are kept once.
+			_mergeDuplicates: function (aRows) {
+				var aMerged = [];
+				var oByKey = {};
+
+				aRows.forEach(function (oRow) {
+					var sKey = [oRow.MaintenanceOrder, oRow.MaintenanceOrderOperation, oRow.MaintenanceOrderSubOperation || ""].join("|");
+					var oExisting = oByKey[sKey];
+					if (!oExisting) {
+						oExisting = oByKey[sKey] = jQuery.extend({}, oRow);
+						aMerged.push(oExisting);
+						return;
+					}
+					SELECT_FIELDS.forEach(function (sField) {
+						var vOld = oExisting[sField];
+						var vNew = oRow[sField];
+						if (vNew === null || vNew === undefined || vNew === "") {
+							return;
+						}
+						if (vOld === null || vOld === undefined || vOld === "") {
+							oExisting[sField] = vNew;
+							return;
+						}
+						// only plain text values are combined; dates and numbers keep the first value
+						if (typeof vOld === "string" && typeof vNew === "string" && NUMERIC_FIELDS.indexOf(sField) === -1) {
+							var aValues = vOld.split(", ");
+							if (aValues.indexOf(vNew) === -1) {
+								aValues.push(vNew);
+								oExisting[sField] = aValues.join(", ");
+							}
+						}
+					});
+				});
+				return aMerged;
 			},
 
 			_buildContent: function (aOrders, aOperations) {
