@@ -179,9 +179,20 @@ sap.ui.define(
 
 				// absolute URL: the new window is about:blank, so relative paths would not resolve
 				var sLogoUrl = new URL(sap.ui.require.toUrl("zrsh/eam/ordergantts1/images/riftprint.png"), window.location.href).href;
+				var sPrintText = this._esc(b.getText("OperationListPrint"));
+				// inline SVG icons (the SAP icon font is not available in the new window)
+				var sPrintIcon =
+					"<svg viewBox='0 0 24 24' aria-hidden='true'><path fill='currentColor' d='M6 2h12v5H6z'/>" +
+					"<path fill='currentColor' d='M4 8h16a2 2 0 0 1 2 2v7h-4v5H6v-5H2v-7a2 2 0 0 1 2-2zm4 7v5h8v-5z'/></svg>";
+				var sPdfIcon =
+					"<svg viewBox='0 0 24 24' aria-hidden='true'><path fill='currentColor' d='M6 2h9l5 5v15H6z' opacity='.35'/>" +
+					"<path fill='currentColor' d='M14 2l6 6h-6z'/>" +
+					"<text x='13' y='19' text-anchor='middle' font-size='7' font-weight='bold' font-family='Arial' fill='currentColor'>PDF</text></svg>";
 				aHtml.push(
-					"<div class='toolbar'><img class='logo' alt='Rift Print' src='" + this._esc(sLogoUrl) + "'>" +
-						"<button onclick='window.print()'>" + this._esc(b.getText("OperationListPrint")) + "</button></div>"
+					"<div class='toolbar'>" +
+						"<button onclick='window.print()' title='" + sPrintText + "' aria-label='" + sPrintText + "'>" + sPrintIcon + sPdfIcon + "</button>" +
+						"<img class='logo' alt='Rift Print' src='" + this._esc(sLogoUrl) + "'>" +
+						"</div>"
 				);
 				aHtml.push("<h1>" + this._esc(sTitle) + "</h1>");
 				aHtml.push(
@@ -283,9 +294,13 @@ sap.ui.define(
 					".num{text-align:right;white-space:nowrap}" +
 					"tr{page-break-inside:avoid}" +
 					"tr.order td{background:#f7f7f7;padding-top:6px}" +
-					".toolbar{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-bottom:8px}" +
-					".toolbar .logo{height:50px;width:auto}" +
-					".toolbar button{font-size:13px;padding:6px 14px;cursor:pointer}" +
+					".toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}" +
+					".toolbar .logo{height:50px;width:auto;margin-left:auto}" +
+					".toolbar button{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;cursor:pointer;" +
+					"background:#0a6ed1;color:#fff;border:1px solid #0a6ed1;border-radius:6px}" +
+					".toolbar button:hover{background:#0854a0;border-color:#0854a0}" +
+					".toolbar button:focus-visible{outline:2px solid #000;outline-offset:2px}" +
+					".toolbar button svg{width:22px;height:22px}" +
 					"@media print{.toolbar button{display:none}body{margin:0}th,tr.order td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
 
 				var oDoc = oWindow.document;
