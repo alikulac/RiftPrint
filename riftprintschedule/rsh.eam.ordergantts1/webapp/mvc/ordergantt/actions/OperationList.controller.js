@@ -177,7 +177,12 @@ sap.ui.define(
 				var aHtml = [];
 				var sTitle = b.getText("OperationListTitle");
 
-				aHtml.push("<div class='toolbar'><button onclick='window.print()'>" + this._esc(b.getText("OperationListPrint")) + "</button></div>");
+				// absolute URL: the new window is about:blank, so relative paths would not resolve
+				var sLogoUrl = new URL(sap.ui.require.toUrl("zrsh/eam/ordergantts1/images/riftprint.png"), window.location.href).href;
+				aHtml.push(
+					"<div class='toolbar'><img class='logo' alt='Rift Print' src='" + this._esc(sLogoUrl) + "'>" +
+						"<button onclick='window.print()'>" + this._esc(b.getText("OperationListPrint")) + "</button></div>"
+				);
 				aHtml.push("<h1>" + this._esc(sTitle) + "</h1>");
 				aHtml.push(
 					"<p class='meta'>" +
@@ -278,9 +283,10 @@ sap.ui.define(
 					".num{text-align:right;white-space:nowrap}" +
 					"tr{page-break-inside:avoid}" +
 					"tr.order td{background:#f7f7f7;padding-top:6px}" +
-					".toolbar{text-align:right;margin-bottom:8px}" +
+					".toolbar{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-bottom:8px}" +
+					".toolbar .logo{height:50px;width:auto}" +
 					".toolbar button{font-size:13px;padding:6px 14px;cursor:pointer}" +
-					"@media print{.toolbar{display:none}body{margin:0}th,tr.order td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+					"@media print{.toolbar button{display:none}body{margin:0}th,tr.order td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
 
 				var oDoc = oWindow.document;
 				oDoc.open();
@@ -292,10 +298,18 @@ sap.ui.define(
 				oDoc.close();
 
 				if (bPrint) {
-					setTimeout(function () {
+					// wait until the logo is loaded (max. 3s) so it is part of the printout
+					var iStart = Date.now();
+					var fnPrint = function () {
+						var oLogo = oDoc.querySelector("img.logo");
+						if (oLogo && !oLogo.complete && Date.now() - iStart < 3000) {
+							setTimeout(fnPrint, 100);
+							return;
+						}
 						oWindow.focus();
 						oWindow.print();
-					}, 300);
+					};
+					setTimeout(fnPrint, 300);
 				}
 			},
 
