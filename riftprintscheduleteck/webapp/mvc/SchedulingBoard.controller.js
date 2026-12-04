@@ -48,6 +48,7 @@ sap.ui.define(
 		"zrift/rsh/eam/ordergantts1/mvc/ordergantt/SmartLinks.controller",
 		"zrift/rsh/eam/ordergantts1/mvc/ordergantt/actions/ScheduleOrders.controller",
 		"zrift/rsh/eam/ordergantts1/mvc/ordergantt/actions/RiftPrint.controller",
+		"zrift/rsh/eam/ordergantts1/mvc/ordergantt/actions/OperationList.controller",
 		"zrift/rsh/eam/ordergantts1/mvc/ordergantt/actions/SelectRows.controller",
 		"zrift/rsh/eam/ordergantts1/mvc/ordergantt/actions/AssignEvent.controller",
 		"zrift/rsh/eam/ordergantts1/mvc/ordergantt/actions/AssignPeople.controller",
@@ -114,6 +115,7 @@ sap.ui.define(
 		SmartLinksController,
 		ScheduleOrdersController,
 		RiftPrintController,
+		OperationListController,
 		SelectRowsController,
 		AssignEventController,
 		AssignPeopleController,
@@ -211,6 +213,7 @@ sap.ui.define(
 				this.controllers.ordergantt.smartLinks = new SmartLinksController(this);
 				this.controllers.ordergantt.scheduleOrders = new ScheduleOrdersController(this);
 				this.controllers.ordergantt.riftPrint = new RiftPrintController(this);
+				this.controllers.ordergantt.operationList = new OperationListController(this);
 				this.controllers.ordergantt.selectRows = new SelectRowsController(this);
 				this.controllers.ordergantt.editRelationships = new EditRelationshipsController(this);
 				this.controllers.ordergantt.columnSettings = new ColumnSettingsController(this);
@@ -338,6 +341,10 @@ sap.ui.define(
 
 			onPressRiftPrintButton: function () {
 				this.controllers.ordergantt.riftPrint.print();
+			},
+
+			onPressOperationListButton: function () {
+				this.controllers.ordergantt.operationList.open();
 			},
 
 			onPressSelectAllButton: function () {

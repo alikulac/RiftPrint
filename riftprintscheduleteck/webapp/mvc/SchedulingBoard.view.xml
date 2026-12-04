@@ -81,6 +81,12 @@
 								<m:OverflowToolbarLayoutData id="idRiftPrintButtonLayout" priority="NeverOverflow"/>
 							</m:layoutData>
 						</m:Button>
+						<m:Button id="idOperationListButton" text="{i18n>OperationListButtonText}" icon="sap-icon://list" iconFirst="false" type="Emphasized"
+								  press="onPressOperationListButton">
+							<m:layoutData>
+								<m:OverflowToolbarLayoutData id="idOperationListButtonLayout" priority="NeverOverflow"/>
+							</m:layoutData>
+						</m:Button>
 						<m:Button id="idSelectAllButton" tooltip="{i18n>SelectAllButtonText}" icon="sap-icon://multi-select" press="onPressSelectAllButton"
 								  type="Transparent">
 							<m:layoutData>
